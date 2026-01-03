@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <TS_lib.h>
 
+char CODE_VERSION[] = "CarIgnition_10-2025";
 
 Stream* serial= &Serial;
 page1 p1;

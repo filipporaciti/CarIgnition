@@ -6,7 +6,7 @@
 
 #define BAUDRATE 115200
 
-#define CODE_VERSION        "CarIgnition_10-2025"
+extern char CODE_VERSION[];
 #define PROTOCOL_VERSION    "002"
 
 extern Stream *serial;
