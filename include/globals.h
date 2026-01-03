@@ -9,6 +9,9 @@
 extern char CODE_VERSION[];
 #define PROTOCOL_VERSION    "002"
 
+#define PIN_TPS     A0
+
+
 extern Stream *serial;
 
 extern realtime_data rt_data;
