@@ -1,18 +1,25 @@
+#include <TS_lib.h>
 #include <Arduino.h>
+#include "structs.h"
 
-// put function declarations here:
-int myFunction(int, int);
+Stream* serial= &Serial;
+page1 p1;
+realtime_data rt_data;
+
+Page page_1 = {&p1, sizeof(p1)};
+Page pages[] = {page_1};
+Rt_values rt_values = {&rt_data, sizeof(rt_data)};
+
+TS_lib ts = TS_lib(serial, &rt_values, pages, 1);
+char code_version[] = "CarIgnition_10-2025";
 
 void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+  Serial.begin(115200);
+
+  ts.setCodeVersion(code_version);
+  
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
-}
-
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+  ts.update();
 }
