@@ -5,17 +5,24 @@
 
 // *********************************************
 void serialUpdate();
+void cyclesUpdate();
 
 Scheduler runner;
-Task t1(10, TASK_FOREVER, &serialUpdate,    &runner, true); // serial data rate limit to 100 read per seconds
+Task t1(10,     TASK_FOREVER, &serialUpdate,        &runner, true); // serial data rate limit to 100 read per seconds
+Task t2(1000,   TASK_FOREVER, &cyclesUpdate,    &runner, true);
 
-
+volatile unsigned long times = 0;
 // *********************************************
 void rt_update() {
-	runner.execute();
+    times++;
+    runner.execute();
 }
 
 void serialUpdate() {
-	ts.update();
+    ts.update();
 }
 
+void cyclesUpdate() {
+    rt_data.cyclesPerSecond = times;
+    times = 0;
+}
