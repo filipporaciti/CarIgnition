@@ -1,7 +1,9 @@
+#pragma once
+
 #include <Arduino.h>
 
 struct realtime_data {
-    uint32_t    seconds;
+    uint32_t    millisecond;
     uint32_t    cyclesPerSecond;
     uint8_t     running;
     uint16_t    rpm;

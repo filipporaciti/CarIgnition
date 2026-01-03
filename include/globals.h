@@ -1,0 +1,21 @@
+#pragma once
+
+#include <Arduino.h>
+#include <TS_lib.h>
+#include "structs.h"
+
+#define BAUDRATE 115200
+
+extern char CODE_VERSION[];
+#define PROTOCOL_VERSION    "002"
+
+#define PIN_TPS     A0
+
+
+extern Stream *serial;
+
+extern realtime_data rt_data;
+
+extern page1 p1;
+
+extern TS_lib ts;
