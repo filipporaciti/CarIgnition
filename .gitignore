@@ -1,3 +1,14 @@
+#MacOS
+.DS_store
+
+#VSCode
+.vscode
+
+# PlatformIO
+.pio
+.pioenvs
+.piolibdeps
+
 # Prerequisites
 *.d
 
