@@ -49,5 +49,5 @@ void tpsUpdate() {
 }
 
 void rpmUpdate() {
-    rt_data.rpm = updateCrank();
+    updateCrank();
 }

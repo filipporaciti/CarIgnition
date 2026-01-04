@@ -1,10 +1,13 @@
+#include "crank.h"
 #include <Arduino.h>
 #include "globals.h"
 
 // *******************
+volatile unsigned long rpm_teeth_number = 0;
 volatile unsigned long teeth_number = 0;
 volatile unsigned long prev_teeth_t = 0;
 volatile unsigned long old_teeth_delta = 0;
+unsigned long old_rpm_t = 0;
 // -------------------
 void ISR_Crank();
 // *******************
@@ -13,8 +16,18 @@ void setCrankInterrupt(void) {
     attachInterrupt(digitalPinToInterrupt(INTERR_PIN_CRANK), ISR_Crank, FALLING);
 }
 
-uint16_t updateCrank(void) {
-    return 99;
+void updateCrank(void) {
+    unsigned long t_millis = millis();
+
+    if (t_millis - old_rpm_t >= RPM_TIME_UPDATE) {
+        noInterrupts();
+
+        rt_data.rpm = ((float)rpm_teeth_number / ((float)p1.crankTeeth-(float)p1.crankMissingTeeth)) * (1000.0/(float)RPM_TIME_UPDATE) * 60.0;
+        rpm_teeth_number = 0;
+        old_rpm_t = t_millis;
+        
+        interrupts();
+    }
 }
 
 
@@ -24,6 +37,7 @@ void ISR_Crank() {
     unsigned long teeth_delta = t_micros - prev_teeth_t;
     prev_teeth_t = t_micros;
     teeth_number++;
+    rpm_teeth_number++;
     rt_data.crankTeeth = teeth_number;
 
     if (teeth_delta*0.7 > old_teeth_delta) {
