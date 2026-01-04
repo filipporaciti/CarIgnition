@@ -9,7 +9,8 @@
 extern char CODE_VERSION[];
 #define PROTOCOL_VERSION    "002"
 
-#define PIN_TPS     A0
+#define INTERR_PIN_CRANK    2
+#define PIN_TPS             A0
 
 
 extern Stream *serial;
