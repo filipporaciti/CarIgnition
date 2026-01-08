@@ -14,6 +14,7 @@ volatile unsigned long coil_t = 0;
 void ISR_Crank();
 void coilPowerOn();
 void coilPowerOff();
+long calcAng(long n);
 // *******************
 
 void setCrankInterrupt(void) {
@@ -56,9 +57,8 @@ void ISR_Crank() {
         teeth_number = 0;
     }
 
-    unsigned long teeth_ang = map(teeth_number, 0, p1.crankTeeth, 0, 360);
-    unsigned long real_ang = teeth_ang - p1.crankTrigAng;
-    unsigned long step_ang = map(1, 0, p1.crankTeeth, 0, 360);
+    long real_ang = calcAng(teeth_number) - p1.crankTrigAng;
+    long step_ang = calcAng(1);
     if (real_ang >= 0 && real_ang < step_ang) {
         coilPowerOn();
     }
@@ -68,7 +68,9 @@ void ISR_Crank() {
     interrupts();
 }
 
-
+long calcAng(long n) {
+    return map(n, 0, p1.crankTeeth, 0, 360);
+}
 
 void coilPowerOn() {
     coil_check = true;
