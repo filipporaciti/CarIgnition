@@ -15,6 +15,8 @@ void ISR_Crank();
 void coilPowerOn();
 void coilPowerOff();
 long calcAng(long n);
+
+void crank_sparkCheck();
 // *******************
 
 void setCrankInterrupt(void) {
@@ -57,15 +59,19 @@ void ISR_Crank() {
         teeth_number = 0;
     }
 
+    crank_sparkCheck();
+   
+    old_teeth_delta = teeth_delta;
+    rt_data.crankTeeth = teeth_number;
+    interrupts();
+}
+
+void crank_sparkCheck() {
     long real_ang = calcAng(teeth_number) - p1.crankTrigAng;
     long step_ang = calcAng(1);
     if (real_ang >= 0 && real_ang < step_ang) {
         coilPowerOn();
     }
-
-    old_teeth_delta = teeth_delta;
-    rt_data.crankTeeth = teeth_number;
-    interrupts();
 }
 
 long calcAng(long n) {
