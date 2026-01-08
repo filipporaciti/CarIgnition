@@ -10,6 +10,8 @@ volatile unsigned long old_teeth_delta = 0;
 unsigned long old_rpm_t = 0;
 volatile bool coil_check = false;
 volatile unsigned long coil_t = 0;
+volatile bool skipCycles_check = true;
+volatile uint8_t n_skipCycles = 0;
 // -------------------
 void ISR_Crank();
 void coilPowerOn();
@@ -60,10 +62,17 @@ void crank_missingTeethCheck() {
     unsigned long teeth_delta = t_micros - prev_teeth_t;
     prev_teeth_t = t_micros;
     if (teeth_delta*0.7 > old_teeth_delta) {
+        n_skipCycles++;
+
+        // if number of teeth is wrong then...
         if (teeth_number != (uint8_t)(p1.crankTeeth-p1.crankMissingTeeth)) { // crankTeeth should be always higher than missingTeeths
-            rt_data.synccnt++;
+            if (!skipCycles_check) rt_data.synccnt++;
+            skipCycles_check = true;
+            n_skipCycles = 0;
         }
+        
         teeth_number = 0;
+        if (n_skipCycles >= p1.crankSkipCycles) skipCycles_check = false;
     }
     old_teeth_delta = teeth_delta;
 }
@@ -71,7 +80,7 @@ void crank_missingTeethCheck() {
 void crank_sparkCheck() {
     long real_ang = calcAng(teeth_number) - p1.crankTrigAng;
     long step_ang = calcAng(1);
-    if (real_ang >= 0 && real_ang < step_ang) {
+    if (!skipCycles_check && real_ang >= 0 && real_ang < step_ang) {
         coilPowerOn();
     }
 }
