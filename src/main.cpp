@@ -9,6 +9,8 @@ void setup() {
 
     pinMode(PIN_TPS, INPUT_PULLUP);
     pinMode(INTERR_PIN_CRANK, INPUT_PULLUP);
+    pinMode(PIN_COIL1, OUTPUT);
+    pinMode(PIN_COIL2, OUTPUT);
 
     setCrankInterrupt();
 

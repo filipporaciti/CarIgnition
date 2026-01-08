@@ -8,8 +8,12 @@ volatile unsigned long teeth_number = 0; // from 0 to p1.crankTeeth-p1.crankMiss
 volatile unsigned long prev_teeth_t = 0;
 volatile unsigned long old_teeth_delta = 0;
 unsigned long old_rpm_t = 0;
+volatile bool coil_check = false;
+volatile unsigned long coil_t = 0;
 // -------------------
 void ISR_Crank();
+void coilPowerOn();
+void coilPowerOff();
 // *******************
 
 void setCrankInterrupt(void) {
@@ -27,6 +31,10 @@ void updateCrank(void) {
         old_rpm_t = t_millis;
         
         interrupts();
+    }
+
+    if (coil_check && (t_millis-coil_t) >= p1.sparkDuration) {
+        coilPowerOff();
     }
 }
 
@@ -48,7 +56,30 @@ void ISR_Crank() {
         teeth_number = 0;
     }
 
+    unsigned long teeth_ang = map(teeth_number, 0, p1.crankTeeth, 0, 360);
+    unsigned long real_ang = teeth_ang - p1.crankTrigAng;
+    unsigned long step_ang = map(1, 0, p1.crankTeeth, 0, 360);
+    if (real_ang >= 0 && real_ang < step_ang) {
+        coilPowerOn();
+    }
+
     old_teeth_delta = teeth_delta;
     rt_data.crankTeeth = teeth_number;
     interrupts();
+}
+
+
+
+void coilPowerOn() {
+    coil_check = true;
+    digitalWrite(PIN_COIL1, HIGH);
+    digitalWrite(PIN_COIL2, HIGH);
+
+    coil_t = millis();
+}
+
+void coilPowerOff() {
+    coil_check = false;
+    digitalWrite(PIN_COIL1, LOW);
+    digitalWrite(PIN_COIL2, LOW);
 }
