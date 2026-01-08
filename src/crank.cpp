@@ -4,7 +4,7 @@
 
 // *******************
 volatile unsigned long rpm_teeth_number = 0;
-volatile unsigned long teeth_number = 0; // from 0 to p1.crankTeeth-p1.crankMissingTeeth-1
+volatile uint8_t teeth_number = 0; // from 0 to p1.crankTeeth-p1.crankMissingTeeth-1
 volatile unsigned long prev_teeth_t = 0;
 volatile unsigned long old_teeth_delta = 0;
 unsigned long old_rpm_t = 0;
