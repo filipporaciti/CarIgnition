@@ -12,6 +12,7 @@ volatile bool coil_check = false;
 volatile unsigned long coil_t = 0;
 volatile bool skipCycles_check = true;
 volatile uint8_t n_skipCycles = 0;
+volatile bool sparkOn_check = false;
 // -------------------
 void ISR_Crank();
 void coilPowerOn();
@@ -37,6 +38,11 @@ void updateCrank(void) {
         old_rpm_t = t_millis;
         
         interrupts();
+    }
+
+    if (sparkOn_check && rt_data.running) {
+        coilPowerOn();
+        sparkOn_check = false;
     }
 
     if (coil_check && (t_millis-coil_t) >= p1.sparkDuration) {
@@ -78,10 +84,10 @@ void crank_missingTeethCheck() {
 }
 
 void crank_sparkCheck() {
-    long real_ang = calcAng(teeth_number) - p1.crankTrigAng;
     long step_ang = calcAng(1);
-    if (!skipCycles_check && real_ang >= 0 && real_ang < step_ang) {
-        coilPowerOn();
+    long ang_check = calcAng(teeth_number) - p1.crankTrigAng + step_ang; // start to check one teeth before
+    if (!skipCycles_check && ang_check >= 0 && ang_check < step_ang) {
+        sparkOn_check = true;
     }
 }
 
