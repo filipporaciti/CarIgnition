@@ -102,8 +102,7 @@ void crank_missingTeethCheck() {
 
 void crank_sparkCheck() {
     real_ang = calcAng(teeth_number) - p1.crankTrigAng;
-    // if (!skipCycles_check && (real_ang+step_ang) >= 0 && (real_ang+step_ang) < step_ang) {  // start to check one teeth before
-    if (!skipCycles_check) {  // start to check one teeth before
+    if (!skipCycles_check && (real_ang+step_ang) >= 0 && (real_ang+step_ang) < step_ang) {  // start to check one teeth before
         sparkOn_check = true;
     }
 }
