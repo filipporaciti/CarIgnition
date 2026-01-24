@@ -21,6 +21,7 @@ void ISR_Crank();
 void coilPowerOn();
 void coilPowerOff();
 long calcAng(long n);
+uint8_t calcAdv();
 
 void crank_sparkCheck();
 void crank_missingTeethCheck();
@@ -101,7 +102,8 @@ void crank_missingTeethCheck() {
 }
 
 void crank_sparkCheck() {
-    real_ang = calcAng(teeth_number) - p1.crankTrigAng;
+    rt_data.sparkAdvance = calcAdv();
+    real_ang = calcAng(teeth_number) - p1.crankTrigAng + rt_data.sparkAdvance;
     if (!skipCycles_check && (real_ang+step_ang) >= 0 && (real_ang+step_ang) < step_ang) {  // start to check one teeth before
         sparkOn_check = true;
     }
@@ -123,4 +125,13 @@ void coilPowerOff() {
     coil_check = false;
     digitalWrite(PIN_COIL1, LOW);
     digitalWrite(PIN_COIL2, LOW);
+}
+
+uint8_t calcAdv() {
+    for (uint8_t i=0; i<(10-1); i++) {
+        if (rt_data.rpm >= p1.sparkAdvance_rpm[i] && rt_data.rpm <= p1.sparkAdvance_rpm[i+1]) {
+            return map(rt_data.rpm, p1.sparkAdvance_rpm[i], p1.sparkAdvance_rpm[i+1], p1.sparkAdvance_deg[i], p1.sparkAdvance_deg[i+1]);
+        }
+    }
+    return 0;
 }
