@@ -44,8 +44,18 @@ void updateCrank(void) {
     }
 
     if (sparkOn_check && rt_data.running) {
-        coilPowerOn();
-        sparkOn_check = false;
+        noInterrupts();
+
+        unsigned long elapsed = micros() - prev_teeth_t;
+        long time_ang = map(elapsed, 0, teeth_t, 0, step_ang);
+        long current_ang = real_ang + time_ang;
+
+        interrupts();
+        
+        if (current_ang == 0 || current_ang == 1) {
+            coilPowerOn();
+            sparkOn_check = false;
+        }
     }
 
     if (coil_check && (t_millis-coil_t) >= p1.sparkDuration) {
@@ -79,19 +89,21 @@ void crank_missingTeethCheck() {
             if (!skipCycles_check) rt_data.synccnt++;
             skipCycles_check = true;
             n_skipCycles = 0;
-        } else {
-            teeth_t = teeth_delta; // take teeth time only if i wasn't in missing teeth range
         }
         
         teeth_number = 0;
         if (n_skipCycles >= p1.crankSkipCycles) skipCycles_check = false;
+    } else {
+        teeth_t = teeth_delta; // update teeth_t if not missing teeth
     }
+    
     old_teeth_delta = teeth_delta;
 }
 
 void crank_sparkCheck() {
     real_ang = calcAng(teeth_number) - p1.crankTrigAng;
-    if (!skipCycles_check && (real_ang+step_ang) >= 0 && (real_ang+step_ang) < step_ang) {  // start to check one teeth before
+    // if (!skipCycles_check && (real_ang+step_ang) >= 0 && (real_ang+step_ang) < step_ang) {  // start to check one teeth before
+    if (!skipCycles_check) {  // start to check one teeth before
         sparkOn_check = true;
     }
 }
